@@ -1,0 +1,89 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import { getArticles, slugOf, type Article } from '../lib/articles';
+import { t, url, catLabel, formatDate, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; article: Article }
+const { lang, article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+
+// Related: newest articles from the same category, topped up with the latest news.
+const all = (await getArticles(lang)).filter((a) => a.id !== article.id);
+const sameCat = all.filter((a) => a.data.category === data.category);
+const related = [...sameCat, ...all.filter((a) => a.data.category !== data.category)].slice(0, 3);
+
+// 1200×630 share image for Facebook / WhatsApp
+const og = await getImage({ src: data.image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const pageUrl = new URL(url(lang, `lajm/${slugOf(article)}`), Astro.site).href;
+---
+<Base
+  lang={lang}
+  title={data.title}
+  description={data.summary}
+  ogImage={og.src}
+  ogType="article"
+  published={data.date}
+  activeCat={data.category}
+>
+  <article class="article">
+    <header class="wrap head" data-pagefind-body>
+      <a class="kicker" href={url(lang, `kategoria/${data.category}`)} data-pagefind-filter="category">{catLabel(data.category, lang)}</a>
+      {data.sample && <span class="sample-badge">{t(lang, 'sample')}</span>}
+      <h1 data-pagefind-meta="title">{data.title}</h1>
+      <p class="standfirst">{data.summary}</p>
+      <div class="byline">
+        <p class="meta">
+          <span class="author">{t(lang, 'by')} <strong>{data.author}</strong></span>
+          <span aria-hidden="true"> · </span>
+          <time datetime={data.date.toISOString()}>{formatDate(data.date, lang, true)}</time>
+        </p>
+        <ShareButtons lang={lang} title={data.title} pageUrl={pageUrl} />
+      </div>
+    </header>
+
+    <figure class="wrap figure">
+      <Image src={data.image} alt={data.imageCaption ?? data.title} widths={[480, 760, 1100, 1520, 1920]} sizes="(min-width: 1000px) 960px, 100vw" loading="eager" fetchpriority="high" data-pagefind-meta="image[src]" />
+      {data.imageCaption && <figcaption>{data.imageCaption}</figcaption>}
+    </figure>
+
+    <div class="wrap">
+      <div class="prose body" data-pagefind-body>
+        <Content />
+      </div>
+      <div class="end-share"><ShareButtons lang={lang} title={data.title} pageUrl={pageUrl} /></div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="wrap related">
+      <div class="section-head"><h2>{t(lang, 'related')}</h2></div>
+      <div class="grid grid-3">{related.map((a) => <ArticleCard article={a} lang={lang} />)}</div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .head, .body, .end-share { max-width: calc(700px + 2 * var(--gutter)); }
+  .head { padding-top: 1.75rem; }
+  .article .body, .end-share { padding: 0; margin: 0 auto; max-width: 700px; }
+  .head h1 { font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.08; margin: .25rem 0 .9rem; }
+  .standfirst { font-size: 1.15rem; line-height: 1.5; color: var(--ink-2); }
+  @media (min-width: 768px) { .standfirst { font-size: 1.3rem; } }
+  .byline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .75rem 0; margin-bottom: 1.5rem; }
+  .byline .meta { margin: 0; font-size: .9rem; }
+  .author strong { color: var(--ink); }
+
+  .figure { max-width: calc(960px + 2 * var(--gutter)); margin: 0 auto 2rem; }
+  .figure :global(img) { width: 100%; border-radius: var(--radius); aspect-ratio: 16 / 9; object-fit: cover; }
+  figcaption { font-size: .85rem; color: var(--muted); padding-top: .5rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+  @media (max-width: 599px) { .figure { padding: 0; } .figure :global(img) { border-radius: 0; } figcaption { padding-left: var(--gutter); padding-right: var(--gutter); } }
+
+  .end-share { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 2rem; }
+  .related { margin-top: 1rem; }
+</style>

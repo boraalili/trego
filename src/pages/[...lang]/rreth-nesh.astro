@@ -1,0 +1,7 @@
+---
+import StaticPage from '../../views/StaticPage.astro';
+import { langParams, type Lang } from '../../lib/i18n';
+export const getStaticPaths = () => langParams();
+const { lang } = Astro.props as { lang: Lang };
+---
+<StaticPage lang={lang} page="about" path="rreth-nesh" />

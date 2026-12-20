@@ -1,0 +1,11 @@
+---
+import Category from '../../../views/Category.astro';
+import { CATEGORIES } from '../../../config';
+import { langParams, type Lang } from '../../../lib/i18n';
+export const getStaticPaths = () =>
+  langParams().flatMap(({ params, props }) =>
+    CATEGORIES.map((c) => ({ params: { ...params, cat: c.id }, props: { ...props, cat: c.id } })),
+  );
+const { lang, cat } = Astro.props as { lang: Lang; cat: string };
+---
+<Category lang={lang} cat={cat} />

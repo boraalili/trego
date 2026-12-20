@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; title: string; pageUrl: string }
+const { lang, title, pageUrl } = Astro.props;
+const u = encodeURIComponent(pageUrl);
+const tt = encodeURIComponent(title);
+const links = [
+  { name: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'x', label: 'X', href: `https://x.com/intent/post?url=${u}&text=${tt}` },
+  { name: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${tt}%20${u}` },
+];
+---
+<div class="share" aria-label={t(lang, 'share')}>
+  <span class="label">{t(lang, 'share')}</span>
+  {links.map((l) => (
+    <a class={`btn ${l.name}`} href={l.href} target="_blank" rel="noopener" title={l.label}>
+      <Icon name={l.name} size={18} /><span class="sr-only">{l.label}</span>
+    </a>
+  ))}
+  <button class="btn copy" type="button" data-url={pageUrl} data-done={t(lang, 'copied')} title={t(lang, 'copyLink')}>
+    <Icon name="link" size={18} /><span class="txt">{t(lang, 'copyLink')}</span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.share .copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const txt = btn.querySelector('.txt')!;
+      const original = txt.textContent;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url!);
+        txt.textContent = btn.dataset.done!;
+      } catch {
+        prompt('', btn.dataset.url);
+      }
+      setTimeout(() => (txt.textContent = original), 2000);
+    });
+  });
+</script>
+
+<style>
+  .share { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  .label { font-size: .8rem; font-weight: 600; color: var(--muted); margin-right: .25rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 40px; min-width: 40px; padding: 0 .6rem;
+    border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; }
+  .btn:hover { border-color: currentColor; }
+  .facebook:hover { color: #1877f2; }
+  .x:hover { color: #000; }
+  .whatsapp:hover { color: #1fa855; }
+  .copy:hover { color: var(--accent); }
+</style>

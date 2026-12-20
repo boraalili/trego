@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { LANGS, LOCALES, t, url, asset, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Absolute or site-relative URL of the share image */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  published?: Date;
+  alternates?: Partial<Record<Lang, string>>;
+  activeCat?: string;
+  noindex?: boolean;
+}
+const { lang, title, description = t(lang, 'tagline'), ogImage, ogType = 'website', published, activeCat, noindex } = Astro.props;
+
+const alternates = Object.fromEntries(LANGS.map((l) => [l, Astro.props.alternates?.[l] ?? url(l)])) as Record<Lang, string>;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} – ${t(lang, 'tagline')}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(ogImage ?? asset('og-default.png'), Astro.site);
+const abs = (p: string) => new URL(p, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {LANGS.filter((l) => Astro.props.alternates?.[l]).map((l) => <link rel="alternate" hreflang={l} href={abs(alternates[l])} />)}
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <meta name="theme-color" content="#0b2e6f" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href={abs(url(lang, 'rss.xml').replace(/\/$/, ''))} />
+    <link rel="sitemap" href={asset('sitemap-index.xml')} />
+
+    <!-- Open Graph (Facebook, WhatsApp, Viber…) -->
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={LOCALES[lang].replace('-', '_')} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === 'en' ? 'Skip to content' : lang === 'mk' ? 'Прескокни до содржината' : 'Kalo te përmbajtja'}</a>
+    <Header lang={lang} alternates={alternates} activeCat={activeCat} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

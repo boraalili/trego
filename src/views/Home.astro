@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { CATEGORIES } from '../config';
+import { getArticles, type Article } from '../lib/articles';
+import { t, url, LANGS, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const all = await getArticles(lang);
+
+// The lead story is the newest article marked "featured", otherwise simply the newest one.
+const lead = all.find((a) => a.data.featured) ?? all[0];
+const rest = all.filter((a) => a !== lead);
+const secondary = rest.slice(0, 2);
+const latest = rest.slice(2, 8);
+const recent = all.slice(0, 6);
+
+const sections = CATEGORIES.map((c) => ({ cat: c, items: all.filter((a) => a.data.category === c.id).slice(0, 4) })).filter(
+  (s) => s.items.length > 0,
+);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, url(l)]));
+---
+<Base lang={lang} alternates={alternates}>
+  <div class="wrap">
+    <h1 class="sr-only">treGO</h1>
+    {all.length === 0 && <p class="empty">{t(lang, 'noArticles')}</p>}
+    {lead && (
+      <section class="top">
+        <div class="lead-col">
+          <ArticleCard article={lead} lang={lang} variant="lead" eager />
+        </div>
+        <div class="side-col">
+          {secondary.map((a: Article) => <ArticleCard article={a} lang={lang} variant="card" />)}
+        </div>
+        <aside class="recent" aria-labelledby="recent-h">
+          <h2 id="recent-h">{t(lang, 'mostRecent')}</h2>
+          <ol>
+            {recent.map((a) => <li><ArticleCard article={a} lang={lang} variant="text" /></li>)}
+          </ol>
+        </aside>
+      </section>
+    )}
+
+    {latest.length > 0 && (
+      <section>
+        <div class="section-head"><h2>{t(lang, 'latest')}</h2></div>
+        <div class="grid grid-3">
+          {latest.map((a) => <ArticleCard article={a} lang={lang} />)}
+        </div>
+      </section>
+    )}
+
+    {sections.map(({ cat, items }) => (
+      <section>
+        <div class="section-head">
+          <h2><a href={url(lang, `kategoria/${cat.id}`)}>{cat[lang]}</a></h2>
+          <a href={url(lang, `kategoria/${cat.id}`)}>{t(lang, 'seeAll')} →</a>
+        </div>
+        <div class="cat-block">
+          <div class="cat-main"><ArticleCard article={items[0]} lang={lang} showKicker={false} /></div>
+          <div class="cat-list">
+            {items.slice(1).map((a) => <ArticleCard article={a} lang={lang} variant="row" showKicker={false} />)}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .empty { padding: 4rem 0; text-align: center; color: var(--muted); }
+  .top { display: grid; gap: 1.5rem; padding-top: 1.25rem; grid-template-columns: 1fr; }
+  .side-col { display: grid; gap: 1.5rem; }
+  @media (min-width: 600px) { .side-col { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .top { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .9fr); padding-top: 2rem; }
+    .side-col { grid-template-columns: 1fr; align-content: start; }
+    .lead-col, .side-col { padding-right: 1.5rem; border-right: 1px solid var(--line); }
+  }
+
+  .recent h2 { font-size: 1.2rem; border-top: 3px solid var(--accent); padding-top: .6rem; margin-bottom: .5rem; }
+  .recent ol { list-style: none; counter-reset: n; margin: 0; padding: 0; }
+  .recent li { counter-increment: n; display: grid; grid-template-columns: 2rem 1fr; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  .recent li::before { content: counter(n); font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .recent li:last-child { border-bottom: 0; }
+
+  .section-head h2 a:hover { color: var(--accent); }
+  .cat-block { display: grid; gap: 1.5rem; }
+  .cat-list { display: grid; gap: 1rem; align-content: start; }
+  @media (min-width: 768px) { .cat-block { grid-template-columns: 1.2fr 1fr; } }
+</style>

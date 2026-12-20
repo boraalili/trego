@@ -1,0 +1,14 @@
+---
+// Simple text logo. To use an image logo instead, see README → "Change the logo".
+interface Props { size?: 'sm' | 'lg' }
+const { size = 'lg' } = Astro.props;
+---
+<span class:list={['logo', size]} aria-label="treGO"><span class="tre">tre</span><span class="go">GO</span></span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; font-family: var(--serif); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--ink); }
+  .lg { font-size: 2rem; }
+  .sm { font-size: 1.6rem; }
+  @media (min-width: 768px) { .lg { font-size: 2.6rem; } }
+  .go { background: var(--accent); color: #fff; padding: .08em .16em .1em; margin-left: .06em; border-radius: 3px; font-family: var(--sans); font-weight: 800; letter-spacing: -0.02em; font-size: .82em; }
+</style>

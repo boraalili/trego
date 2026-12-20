@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import { slugOf, type Article } from '../lib/articles';
+import { catLabel, formatDate, url, type Lang } from '../lib/i18n';
+
+interface Props {
+  article: Article;
+  lang: Lang;
+  variant?: 'lead' | 'card' | 'row' | 'text';
+  showKicker?: boolean;
+  eager?: boolean;
+}
+const { article, lang, variant = 'card', showKicker = true, eager = false } = Astro.props;
+const { data } = article;
+const href = url(lang, `lajm/${slugOf(article)}`);
+const sizes = {
+  lead: '(min-width: 960px) 760px, 100vw',
+  card: '(min-width: 960px) 380px, (min-width: 600px) 50vw, 100vw',
+  row: '120px',
+  text: '',
+}[variant];
+const widths = { lead: [480, 760, 1100, 1520], card: [380, 600, 760], row: [120, 240], text: [] }[variant];
+const Tag = variant === 'lead' ? 'h2' : 'h3';
+---
+<article class:list={['card', variant]}>
+  {variant !== 'text' && (
+    <a href={href} class="thumb" tabindex="-1" aria-hidden="true">
+      <Image src={data.image} alt="" widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+    </a>
+  )}
+  <div class="body">
+    {showKicker && <a class="kicker" href={url(lang, `kategoria/${data.category}`)}>{catLabel(data.category, lang)}</a>}
+    <Tag class="headline"><a href={href}>{data.title}</a></Tag>
+    {variant === 'lead' && <p class="summary">{data.summary}</p>}
+    <p class="meta"><time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time></p>
+  </div>
+</article>
+
+<style>
+  .card { position: relative; }
+  .thumb { display: block; overflow: hidden; background: var(--bg-soft); border-radius: var(--radius); aspect-ratio: 16 / 9; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .card:hover .thumb :global(img) { transform: scale(1.03); }
+  .body { padding-top: .75rem; }
+  .headline { font-size: 1.2rem; }
+  .headline a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .meta { margin: .4rem 0 0; }
+
+  .lead .headline { font-size: clamp(1.75rem, 5.5vw, 2.6rem); line-height: 1.1; }
+  .lead .summary { font-size: 1.05rem; color: var(--ink-2); margin: .75rem 0 0; }
+  @media (min-width: 768px) { .lead .summary { font-size: 1.15rem; } }
+
+  .row { display: grid; grid-template-columns: 1fr 110px; gap: 1rem; align-items: start; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .row .thumb { order: 2; aspect-ratio: 4 / 3; }
+  .row .body { padding-top: 0; }
+  .row .headline { font-size: 1.05rem; }
+
+  .text .body { padding-top: 0; }
+  .text .headline { font-size: 1.05rem; }
+</style>

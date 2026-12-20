@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, SITE } from '../config';
+import { t, url, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const socials = Object.entries(SITE.social).filter(([, href]) => href);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div class="brand">
+      <a href={url(lang)} class="flogo"><Logo size="sm" /></a>
+      <p>{t(lang, 'tagline')}</p>
+      <div class="social" aria-label={t(lang, 'followUs')}>
+        {socials.map(([name, href]) => (
+          <a href={href} rel="noopener" target="_blank"><Icon name={name} /><span class="sr-only">{name}</span></a>
+        ))}
+        <a href={url(lang, 'rss.xml').replace(/\/$/, '')}><Icon name="rss" /><span class="sr-only">RSS</span></a>
+      </div>
+    </div>
+    <nav aria-label={t(lang, 'categories')}>
+      <h2>{t(lang, 'categories')}</h2>
+      <ul>{CATEGORIES.map((c) => <li><a href={url(lang, `kategoria/${c.id}`)}>{c[lang]}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="treGO">
+      <h2>treGO</h2>
+      <ul>
+        <li><a href={url(lang, 'rreth-nesh')}>{t(lang, 'about')}</a></li>
+        <li><a href={url(lang, 'kontakt')}>{t(lang, 'contact')}</a></li>
+        <li><a href={url(lang, 'kerko')}>{t(lang, 'search')}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap copy">© {year} {SITE.name} · {SITE.owner}. {t(lang, 'rights')}</div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 4rem; background: var(--accent-strong); color: #d7deeb; font-size: .9rem; }
+  .cols { display: grid; gap: 2rem; padding-top: 2.5rem; padding-bottom: 2rem; grid-template-columns: 1fr 1fr; }
+  .brand { grid-column: 1 / -1; }
+  @media (min-width: 768px) { .cols { grid-template-columns: 2fr 1fr 1fr; } .brand { grid-column: auto; } }
+  .flogo :global(.logo) { color: #fff; }
+  .flogo :global(.go) { background: #fff; color: var(--accent-strong); }
+  .brand p { margin: .75rem 0 1rem; }
+  h2 { font-family: var(--sans); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #fff; margin-bottom: .75rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { margin-bottom: .45rem; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .social { display: flex; gap: .5rem; }
+  .social a { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgb(255 255 255 / .25); border-radius: 50%; }
+  .social a:hover { background: rgb(255 255 255 / .1); text-decoration: none; }
+  .copy { border-top: 1px solid rgb(255 255 255 / .15); padding-top: 1rem; padding-bottom: 1.5rem; font-size: .8rem; color: #aab5ca; }
+</style>

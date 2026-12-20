@@ -1,0 +1,15 @@
+---
+import ArticleView from '../../../views/Article.astro';
+import { getCollection } from 'astro:content';
+import { slugOf, type Article } from '../../../lib/articles';
+import { DEFAULT_LANG, type Lang } from '../../../lib/i18n';
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  return articles.map((article) => ({
+    params: { lang: article.data.lang === DEFAULT_LANG ? undefined : article.data.lang, slug: slugOf(article) },
+    props: { lang: article.data.lang, article },
+  }));
+}
+const { lang, article } = Astro.props as { lang: Lang; article: Article };
+---
+<ArticleView lang={lang} article={article} />

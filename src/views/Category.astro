@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticles } from '../lib/articles';
+import { t, url, catLabel, LANGS, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; cat: string }
+const { lang, cat } = Astro.props;
+const items = (await getArticles(lang)).filter((a) => a.data.category === cat);
+const [first, ...others] = items;
+const title = catLabel(cat, lang);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, url(l, `kategoria/${cat}`)]));
+---
+<Base lang={lang} title={title} alternates={alternates} activeCat={cat}>
+  <div class="wrap">
+    <h1 class="page-title">{title}</h1>
+    <hr class="rule" />
+    {items.length === 0 && <p class="empty">{t(lang, 'noArticles')}</p>}
+    {first && (
+      <div class="first"><ArticleCard article={first} lang={lang} variant="lead" showKicker={false} eager /></div>
+    )}
+    {others.length > 0 && (
+      <div class="grid grid-3 more">
+        {others.map((a) => <ArticleCard article={a} lang={lang} showKicker={false} />)}
+      </div>
+    )}
+  </div>
+</Base>
+
+<style>
+  .rule { border: 0; border-top: 3px solid var(--accent); width: 4rem; margin: 0 0 2rem; }
+  .empty { color: var(--muted); padding: 2rem 0; }
+  .first { max-width: 900px; }
+  .more { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+</style>

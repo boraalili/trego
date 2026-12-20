@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { LANGS, url, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; page: 'about' | 'contact'; path: string }
+const { lang, page, path } = Astro.props;
+const entry = (await getCollection('pages', ({ data }) => data.lang === lang && data.page === page))[0];
+if (!entry) throw new Error(`Missing ${page} page for ${lang}`);
+const { Content } = await render(entry);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, url(l, path)]));
+---
+<Base lang={lang} title={entry.data.title} alternates={alternates}>
+  <div class="wrap narrow">
+    <h1 class="page-title">{entry.data.title}</h1>
+    <div class="prose"><Content /></div>
+  </div>
+</Base>
+
+<style>
+  .narrow { max-width: calc(700px + 2 * var(--gutter)); }
+  h1 { margin-bottom: 1.5rem; }
+</style>

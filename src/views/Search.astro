@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { LANGS, t, url, asset, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const alternates = Object.fromEntries(LANGS.map((l) => [l, url(l, 'kerko')]));
+const strings = {
+  sq: { placeholder: t('sq', 'searchPlaceholder'), zero_results: 'Asnjë rezultat për [SEARCH_TERM]', many_results: '[COUNT] rezultate për [SEARCH_TERM]', one_result: '[COUNT] rezultat për [SEARCH_TERM]', load_more: 'Shfaq më shumë', clear_search: 'Pastro', searching: 'Duke kërkuar [SEARCH_TERM]…', filters_label: 'Filtrat' },
+  mk: { placeholder: t('mk', 'searchPlaceholder'), zero_results: 'Нема резултати за [SEARCH_TERM]', many_results: '[COUNT] резултати за [SEARCH_TERM]', one_result: '[COUNT] резултат за [SEARCH_TERM]', load_more: 'Прикажи повеќе', clear_search: 'Исчисти', searching: 'Пребарување [SEARCH_TERM]…', filters_label: 'Филтри' },
+  en: { placeholder: t('en', 'searchPlaceholder') },
+}[lang];
+---
+<Base lang={lang} title={t(lang, 'search')} alternates={alternates} noindex>
+  <link rel="stylesheet" href={asset('pagefind/pagefind-ui.css')} />
+  <div class="wrap narrow">
+    <h1 class="page-title">{t(lang, 'search')}</h1>
+    <div id="search" data-strings={JSON.stringify(strings)} data-bundle={asset('pagefind/')}></div>
+  </div>
+  <script is:inline src={asset('pagefind/pagefind-ui.js')}></script>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('search');
+      var ui = new PagefindUI({
+        element: '#search',
+        bundlePath: el.dataset.bundle,
+        showSubResults: false,
+        showImages: true,
+        resetStyles: false,
+        translations: JSON.parse(el.dataset.strings),
+      });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+      var input = document.querySelector('#search input');
+      if (input) input.focus();
+    })();
+  </script>
+</Base>
+
+<style>
+  .narrow { max-width: calc(760px + 2 * var(--gutter)); min-height: 50vh; }
+  #search {
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-border: var(--line);
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: var(--sans);
+    margin-top: 1rem;
+  }
+  #search :global(.pagefind-ui__result-title) { font-family: var(--serif); font-size: 1.2rem; }
+</style>

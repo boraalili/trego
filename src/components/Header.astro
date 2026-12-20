@@ -1,0 +1,129 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES } from '../config';
+import { LANGS, LANG_NAMES, t, url, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; alternates: Record<Lang, string>; activeCat?: string }
+const { lang, alternates, activeCat } = Astro.props;
+---
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <time class="today"></time>
+      <nav class="langs" aria-label={t(lang, 'language')}>
+        {LANGS.map((l) => (
+          <a href={alternates[l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+        ))}
+      </nav>
+    </div>
+  </div>
+
+  <div class="sticky">
+    <div class="wrap masthead">
+      <button class="icon-btn menu-btn" type="button" aria-controls="drawer" aria-expanded="false">
+        <Icon name="menu" size={24} /><span class="sr-only">{t(lang, 'menu')}</span>
+      </button>
+      <a href={url(lang)} class="logo-link" aria-label={`treGO – ${t(lang, 'home')}`}><Logo /></a>
+      <a href={url(lang, 'kerko')} class="icon-btn search-btn"><Icon name="search" size={22} /><span class="sr-only">{t(lang, 'search')}</span></a>
+    </div>
+    <nav class="catnav" aria-label={t(lang, 'categories')}>
+      <ul class="wrap">
+        <li><a href={url(lang)} aria-current={!activeCat && Astro.url.pathname === url(lang) ? 'page' : undefined}>{t(lang, 'home')}</a></li>
+        {CATEGORIES.map((c) => (
+          <li><a href={url(lang, `kategoria/${c.id}`)} aria-current={activeCat === c.id ? 'page' : undefined}>{c[lang]}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label={t(lang, 'menu')}>
+    <div class="drawer-head">
+      <Logo size="sm" />
+      <button class="icon-btn close-btn" type="button"><Icon name="close" size={24} /><span class="sr-only">{t(lang, 'close')}</span></button>
+    </div>
+    <ul class="drawer-links">
+      <li><a href={url(lang)}>{t(lang, 'home')}</a></li>
+      {CATEGORIES.map((c) => <li><a href={url(lang, `kategoria/${c.id}`)}>{c[lang]}</a></li>)}
+    </ul>
+    <ul class="drawer-links small">
+      <li><a href={url(lang, 'kerko')}>{t(lang, 'search')}</a></li>
+      <li><a href={url(lang, 'rreth-nesh')}>{t(lang, 'about')}</a></li>
+      <li><a href={url(lang, 'kontakt')}>{t(lang, 'contact')}</a></li>
+    </ul>
+    <div class="drawer-langs">
+      {LANGS.map((l) => <a href={alternates[l]} lang={l} aria-current={l === lang ? 'true' : undefined}>{LANG_NAMES[l]}</a>)}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Today's date in the page language (filled in the visitor's browser so it is never stale).
+  // Names are written out because some phones lack Albanian/Macedonian date data.
+  const NAMES: Record<string, { d: string[]; m: string[] }> = {
+    sq: { d: ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'],
+      m: ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'] },
+    mk: { d: ['Недела', 'Понеделник', 'Вторник', 'Среда', 'Четврток', 'Петок', 'Сабота'],
+      m: ['јануари', 'февруари', 'март', 'април', 'мај', 'јуни', 'јули', 'август', 'септември', 'октомври', 'ноември', 'декември'] },
+    en: { d: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      m: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] },
+  };
+  document.querySelectorAll<HTMLTimeElement>('time.today').forEach((el) => {
+    const now = new Date();
+    const n = NAMES[document.documentElement.lang] ?? NAMES.sq;
+    el.dateTime = now.toISOString().slice(0, 10);
+    el.textContent = `${n.d[now.getDay()]}, ${now.getDate()} ${n.m[now.getMonth()]} ${now.getFullYear()}`;
+  });
+
+  // Mobile menu
+  const drawer = document.getElementById('drawer')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const closeBtn = drawer.querySelector<HTMLButtonElement>('.close-btn')!;
+  const open = () => { drawer.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; closeBtn.focus(); };
+  const close = () => { drawer.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; openBtn.focus(); };
+  openBtn.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) close(); });
+</script>
+
+<style>
+  .topbar { border-bottom: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+  .topbar-inner { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; gap: 1rem; }
+  .langs { display: flex; gap: .15rem; }
+  .langs a { display: inline-flex; align-items: center; min-height: 28px; min-width: 32px; justify-content: center; padding: .2rem .45rem; font-weight: 600; border-radius: 3px; }
+  .langs a[aria-current] { background: var(--accent); color: #fff; }
+
+  .sticky { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .masthead { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding-top: .5rem; padding-bottom: .5rem; }
+  .logo-link { justify-self: center; }
+  .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 50%; }
+  .icon-btn:hover { background: var(--bg-soft); color: var(--accent); }
+  .search-btn { justify-self: end; }
+
+  .catnav { border-top: 1px solid var(--line); }
+  .catnav ul { list-style: none; display: flex; gap: .25rem; margin: 0 auto; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .catnav ul::-webkit-scrollbar { display: none; }
+  .catnav a { display: block; padding: .7rem .65rem; font-size: .9rem; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .catnav a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); }
+
+  @media (min-width: 960px) {
+    .masthead { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+    .menu-btn { visibility: hidden; }
+    .catnav ul { justify-content: center; }
+    .catnav a { padding: .8rem 1rem; font-size: .95rem; }
+  }
+
+  .drawer { position: fixed; inset: 0; z-index: 50; background: rgb(10 15 25 / .45); }
+  .drawer[hidden] { display: none; }
+  .drawer-panel { position: absolute; inset: 0 auto 0 0; width: min(85vw, 340px); background: var(--bg); padding: 1rem 1.25rem 2rem; overflow-y: auto; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .drawer-links { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--line); }
+  .drawer-links a { display: block; padding: .85rem 0; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+  .drawer-links.small a { font-family: var(--sans); font-size: .95rem; font-weight: 500; color: var(--ink-2); }
+  .drawer-langs { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .drawer-langs a { padding: .4rem .75rem; border: 1px solid var(--line); border-radius: 99px; font-size: .9rem; }
+  .drawer-langs a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+</style>
