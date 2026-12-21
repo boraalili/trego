@@ -1,6 +1,6 @@
 # treGO
 
-A fast, simple news portal for **Bashkim Alili**, built with [Astro](https://astro.build), hosted free on **GitHub Pages**, and edited through **[Pages CMS](https://pagescms.org)** so no code is needed to publish.
+A fast, simple news portal for **Bashkim Alili**, built with [Astro](https://astro.build) and hosted free on **GitHub Pages**. It has its own editor at **`/admin/`**: Bashkim logs in with a password and writes, edits and deletes articles there. Readers just read; they never see the editor and need no account.
 
 - **Languages:** Albanian (default, at `/`), Macedonian (`/mk/`), English (`/en/`). The whole interface is translated. Each article is written in one language and appears in that language's edition.
 - **Sections:** Lokale, Politikë, Ekonomi, Sport, Kulturë, Botë.
@@ -35,27 +35,36 @@ git push -u origin main
 3. Open the **Actions** tab. The *Deploy to GitHub Pages* workflow runs on every push. If it hasn't run yet, open it and click **Run workflow**.
 4. After ~2 minutes the site is live at **https://boraalili.github.io/trego/**.
 
-### 1.4 Connect Pages CMS
-1. Go to https://app.pagescms.org and **Sign in with GitHub** (as boraalili).
-2. When asked, **install the Pages CMS GitHub App**. Choose *Only select repositories* → `trego`.
-3. Open the **trego** project, branch **main**. You'll see *Lajmet* (articles) and *Faqet* (About/Contact) in the sidebar.
+### 1.4 Editor setup (once)
+The editor saves articles straight into this repository through the GitHub API. It needs a GitHub key that can only touch this one repo. The key is stored in the repo as `admin-key.json`, **encrypted with your dad's password** (PBKDF2 600k rounds + AES-256-GCM), and is only ever decrypted in his browser.
 
-### 1.5 Invite your dad (no GitHub account needed)
-1. In the trego project in Pages CMS, open **Collaborators**.
-2. Click **Invite collaborator**, enter his email address, send.
-3. He opens the email, follows the link and signs in with that same email.
-4. Give him [GUIDE.md](GUIDE.md) (print it, or send the link `https://github.com/boraalili/trego/blob/main/GUIDE.md`).
+1. Go to GitHub → your avatar → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+   (direct link: https://github.com/settings/personal-access-tokens/new).
+2. **Token name:** `treGO editor`. **Expiration:** the longest offered (1 year). Put a reminder in your calendar.
+3. **Repository access:** *Only select repositories* → `trego`.
+4. **Permissions → Repository permissions:**
+   - **Contents:** Read and write
+   - **Actions:** Read-only (lets the editor show "✓ published")
+   - (Metadata: Read-only is added automatically)
+5. Click **Generate token** and copy it (starts with `github_pat_`).
+6. Open **https://boraalili.github.io/trego/admin/**. Because no key exists yet you get the *Konfigurimi i parë* screen.
+7. Paste the token, choose your dad's password (at least 10 characters; a short sentence is good, e.g. `Treg0-lajme-çdo-ditë`), click **Ruaj**.
+8. Give him the password and [GUIDE.md](GUIDE.md).
 
-### 1.6 Remove the sample articles
-The 14 sample articles are marked with a yellow "Përmbajtje shembull" badge (`sample: true`). Delete them in Pages CMS (or delete `src/content/articles/*` files with `sample: true` and the `shembull-*.jpg` images in `src/assets/images/`) once real articles exist. Keep at least one article per language so no edition is empty.
+**When the key expires** (once a year), or to replace it: create a new token as above, open **`/admin/?setup`**, paste it and set the password (it can be the same one).
+
+**Security notes:** anyone can see the encrypted `admin-key.json`, so choose a password that isn't used anywhere else and isn't easy to guess. Even with the password, someone could only change this website's files, not your GitHub account. If the password ever leaks, delete the token on GitHub (that instantly locks everyone out) and run the setup again.
+
+### 1.5 Remove the sample articles
+The 14 sample articles are marked "Shembull" in the editor and with a yellow "Përmbajtje shembull" badge on the site (`sample: true`). Delete them in the editor once real articles exist. Keep at least one article per language so no edition is empty.
 
 ---
 
 ## 2. How publishing works
 
 ```
-Bashkim clicks Save in Pages CMS
-        → Pages CMS commits a Markdown file to main
+Bashkim clicks Publiko in /admin/
+        → the editor commits the article (and photos) to main in one commit
         → GitHub Actions builds the site (≈1–2 min)
         → GitHub Pages serves the new version
 ```
@@ -93,10 +102,10 @@ Check GitHub's current instructions too: https://docs.github.com/pages/configuri
 | **Logo** | `src/components/Logo.astro`. To use an image: put `logo.svg` in `public/` and replace the `<span class="logo">…</span>` with `<img src={import.meta.env.BASE_URL + 'logo.svg'} alt="treGO" height="40" />`. |
 | **Favicon / share image** | `public/favicon.svg`, `public/apple-touch-icon.png` (180×180), `public/og-default.png` (1200×630, used for pages without their own photo). |
 | **Social links** (footer) | `src/config.ts` → `SITE.social`. Empty links are hidden. |
-| **Categories** | `src/config.ts` → `CATEGORIES` (labels in all three languages), **and** the `category` list in `.pages.yml`. Don't change an `id` once articles use it. |
+| **Categories** | `src/config.ts` → `CATEGORIES` (labels in all three languages; the editor picks them up automatically). Don't change an `id` once articles use it. |
 | **Interface text** (buttons, menus) | `src/lib/i18n.ts`. |
-| **About / Contact text** | Pages CMS → *Faqet*, or `src/content/pages/*.md`. |
-| **Editor form** (field names, help text) | `.pages.yml`. |
+| **About / Contact text** | Editor → *Rreth nesh / Kontakt*, or `src/content/pages/*.md`. |
+| **Editor** (fields, labels) | `src/pages/admin/index.astro` (layout) and `src/admin/app.ts` (logic). |
 
 ---
 
@@ -112,7 +121,8 @@ npm run preview
 
 ## 6. Project layout
 ```
-.pages.yml                 Pages CMS editor config
+src/pages/admin/, src/admin/   the /admin editor
+admin-key.json             encrypted editor key (created by setup)
 .github/workflows/         GitHub Actions deploy
 src/config.ts              site name, owner, socials, categories
 src/content/articles/      articles (Markdown, one file each)
@@ -124,5 +134,7 @@ src/styles/global.css      colours, fonts, base styles
 ```
 
 ## 7. Troubleshooting
-- **An article doesn't appear:** check it isn't marked *Draft*, and check the **Actions** tab. A red ✗ usually means a required field (title, summary, category, photo) is missing; the log says which file.
+- **An article doesn't appear:** check it isn't marked *Draft*, and check the **Actions** tab.
+- **Editor says the GitHub key is no longer valid:** it expired; see *When the key expires* above.
+- **Forgot the password:** run `/admin/?setup` with a new token and choose a new password. A red ✗ usually means a required field (title, summary, category, photo) is missing; the log says which file.
 - **Search finds nothing locally:** run `npm run build && npm run preview`; the index is created at build time.

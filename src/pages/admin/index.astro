@@ -1,0 +1,261 @@
+---
+// treGO editor: /admin/
+// Only someone with the editor password can write. Readers never see this page.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '../../styles/global.css';
+import Logo from '../../components/Logo.astro';
+import { CATEGORIES, GITHUB, SITE } from '../../config';
+import { asset } from '../../lib/i18n';
+
+const cfg = {
+  repo: GITHUB,
+  base: import.meta.env.BASE_URL,
+  categories: CATEGORIES.map((c) => ({ id: c.id, label: c.sq })),
+  defaultAuthor: SITE.owner,
+};
+---
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Redaksia | treGO</title>
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app" data-cfg={JSON.stringify(cfg)}>
+      <header class="bar">
+        <a href={import.meta.env.BASE_URL} class="brand" title="Shiko faqen"><Logo size="sm" /><span class="tag">Redaksia</span></a>
+        <nav class="bar-actions" id="bar-actions" hidden>
+          <a href={import.meta.env.BASE_URL} target="_blank" rel="noopener" class="btn ghost small">Shiko faqen ↗</a>
+          <button type="button" class="btn ghost small" id="btn-password">Ndrysho fjalëkalimin</button>
+          <button type="button" class="btn ghost small" id="btn-logout">Dil</button>
+        </nav>
+      </header>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Loading -->
+      <section class="view center" id="v-loading"><p class="muted">Duke u ngarkuar…</p></section>
+
+      <!-- Login -->
+      <section class="view center" id="v-login" hidden>
+        <form class="card narrow" id="f-login">
+          <h1>Hyr në redaksi</h1>
+          <p class="muted">Shkruani fjalëkalimin për të shkruar dhe publikuar lajme.</p>
+          <label>Fjalëkalimi<input type="password" name="password" autocomplete="current-password" required /></label>
+          <label class="check"><input type="checkbox" name="remember" checked /> Më mbaj të kyçur në këtë pajisje</label>
+          <p class="error" id="login-error" hidden></p>
+          <button class="btn primary big" type="submit">Hyr</button>
+        </form>
+      </section>
+
+      <!-- First-time setup (for the site owner) -->
+      <section class="view center" id="v-setup" hidden>
+        <form class="card narrow" id="f-setup">
+          <h1>Konfigurimi i parë</h1>
+          <p class="muted">Bëhet vetëm një herë, nga pronari i faqes. Shihni README → <em>Editor setup</em>.</p>
+          <label>Çelësi i GitHub-it (fine-grained token)
+            <input type="password" name="token" autocomplete="off" placeholder="github_pat_…" required />
+          </label>
+          <label>Fjalëkalimi i redaktorit (të paktën 10 shkronja)
+            <input type="password" name="password" autocomplete="new-password" minlength="10" required />
+          </label>
+          <label>Përsërite fjalëkalimin
+            <input type="password" name="password2" autocomplete="new-password" minlength="10" required />
+          </label>
+          <p class="error" id="setup-error" hidden></p>
+          <button class="btn primary big" type="submit">Ruaj</button>
+        </form>
+      </section>
+
+      <!-- Change password -->
+      <section class="view center" id="v-password" hidden>
+        <form class="card narrow" id="f-password">
+          <h1>Ndrysho fjalëkalimin</h1>
+          <label>Fjalëkalimi i ri (të paktën 10 shkronja)
+            <input type="password" name="password" autocomplete="new-password" minlength="10" required />
+          </label>
+          <label>Përsërite fjalëkalimin
+            <input type="password" name="password2" autocomplete="new-password" minlength="10" required />
+          </label>
+          <p class="error" id="password-error" hidden></p>
+          <div class="row-btns">
+            <button class="btn ghost" type="button" data-back>Anulo</button>
+            <button class="btn primary" type="submit">Ruaj</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- List -->
+      <section class="view wrap" id="v-list" hidden>
+        <div class="list-head">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" class="tab" data-tab="articles" aria-selected="true">Lajmet</button>
+            <button type="button" role="tab" class="tab" data-tab="pages" aria-selected="false">Rreth nesh / Kontakt</button>
+          </div>
+          <button type="button" class="btn primary big" id="btn-new">+ Shkruaj lajm të ri</button>
+        </div>
+        <input type="search" id="filter" class="filter" placeholder="Kërko sipas titullit…" />
+        <ul class="items" id="items"></ul>
+        <button type="button" class="btn ghost" id="btn-more" hidden>Shfaq më shumë</button>
+      </section>
+
+      <!-- Editor -->
+      <section class="view wrap" id="v-edit" hidden>
+        <form id="f-edit" class="editor" novalidate>
+          <div class="edit-top">
+            <button type="button" class="btn ghost" data-back>← Kthehu</button>
+            <h1 id="edit-title">Lajm i ri</h1>
+          </div>
+
+          <div class="cols">
+            <div class="main-col">
+              <label>Titulli<input name="title" required maxlength="200" class="title-input" /></label>
+              <label data-article>Përmbledhja <span class="hint">1–2 fjali. Shfaqen nën titull dhe në Facebook/WhatsApp.</span>
+                <textarea name="summary" rows="3" maxlength="400"></textarea>
+              </label>
+
+              <div class="field">
+                <span class="label">Teksti</span>
+                <div class="toolbar" role="toolbar" aria-label="Formatimi">
+                  <button type="button" data-cmd="bold" title="Të trasha"><b>B</b></button>
+                  <button type="button" data-cmd="italic" title="Të pjerrëta"><i>I</i></button>
+                  <button type="button" data-block="h2" title="Nëntitull">H2</button>
+                  <button type="button" data-block="h3" title="Nëntitull i vogël">H3</button>
+                  <button type="button" data-block="p" title="Tekst i zakonshëm">¶</button>
+                  <button type="button" data-block="blockquote" title="Citim">❝</button>
+                  <button type="button" data-cmd="insertUnorderedList" title="Listë">• Listë</button>
+                  <button type="button" data-cmd="insertOrderedList" title="Listë me numra">1. Listë</button>
+                  <button type="button" id="btn-link" title="Link">🔗 Link</button>
+                  <button type="button" id="btn-body-image" title="Foto në tekst">🖼 Foto</button>
+                  <button type="button" data-cmd="undo" title="Zhbëj">↶</button>
+                  <button type="button" data-cmd="redo" title="Ribëj">↷</button>
+                </div>
+                <div id="body" class="prose body-editor" contenteditable="true" aria-label="Teksti i lajmit"></div>
+                <input type="file" id="body-image-input" accept="image/*" hidden />
+              </div>
+            </div>
+
+            <aside class="side-col" data-article>
+              <div class="field">
+                <span class="label">Fotoja kryesore</span>
+                <div class="photo" id="photo">
+                  <img id="photo-preview" alt="" hidden />
+                  <span id="photo-empty">Asnjë foto</span>
+                </div>
+                <label class="btn ghost file-btn">Zgjidh foton<input type="file" id="photo-input" accept="image/*" hidden /></label>
+              </div>
+              <label>Përshkrimi i fotos<input name="imageCaption" maxlength="200" placeholder="p.sh. Foto: Bashkim Alili" /></label>
+              <label>Kategoria
+                <select name="category" id="category"></select>
+              </label>
+              <label>Gjuha e lajmit
+                <select name="lang">
+                  <option value="sq">Shqip</option>
+                  <option value="mk">Maqedonisht</option>
+                  <option value="en">Anglisht</option>
+                </select>
+              </label>
+              <label>Autori<input name="author" maxlength="100" /></label>
+              <label>Data dhe ora<input type="datetime-local" name="date" /></label>
+              <label class="check"><input type="checkbox" name="featured" /> Lajm kryesor (i madh në krye të ballinës)</label>
+              <label class="check"><input type="checkbox" name="draft" /> Draft (mos e publiko ende)</label>
+            </aside>
+          </div>
+
+          <p class="error" id="edit-error" hidden></p>
+          <div class="save-bar">
+            <button type="button" class="btn danger" id="btn-delete" hidden>Fshi</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost" data-back>Anulo</button>
+            <button type="submit" class="btn primary big" id="btn-save">Publiko</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <script>
+      import '../../admin/app';
+    </script>
+
+    <style is:global>
+      body { background: var(--bg-soft); }
+      [hidden] { display: none !important; }
+      .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .6rem var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+      .brand { display: flex; align-items: center; gap: .6rem; }
+      .tag { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+      .bar-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+      .view { padding: 1.5rem var(--gutter) 6rem; }
+      .center { display: grid; place-items: start center; padding-top: 3rem; }
+      .card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; }
+      .narrow { width: 100%; max-width: 420px; }
+      h1 { font-size: 1.6rem; margin-bottom: .5rem; }
+      .muted { color: var(--muted); }
+      label, .field { display: block; margin: 0 0 1rem; font-weight: 600; font-size: .95rem; }
+      .label { display: block; margin-bottom: .35rem; }
+      .hint { display: block; font-weight: 400; font-size: .82rem; color: var(--muted); }
+      input:not([type=checkbox]):not([type=file]), select, textarea {
+        display: block; width: 100%; margin-top: .35rem; padding: .7rem .8rem; font: inherit; font-weight: 400; font-size: 1rem;
+        border: 1px solid #c9ced6; border-radius: 6px; background: #fff; color: var(--ink);
+      }
+      input:focus, select:focus, textarea:focus, .body-editor:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+      .title-input { font-family: var(--serif) !important; font-size: 1.4rem !important; font-weight: 700 !important; }
+      .check { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+      .check input { width: 22px; height: 22px; accent-color: var(--accent); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .55rem 1.1rem; border-radius: 8px; border: 1px solid transparent; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+      .btn.small { min-height: 36px; padding: .3rem .75rem; font-size: .85rem; }
+      .btn.big { min-height: 52px; font-size: 1.05rem; padding: .6rem 1.4rem; }
+      .btn.primary { background: var(--accent); color: #fff; }
+      .btn.primary:hover { background: var(--accent-strong); color: #fff; }
+      .btn.primary:disabled { opacity: .6; cursor: wait; }
+      .btn.ghost { background: var(--bg); border-color: #c9ced6; color: var(--ink); }
+      .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+      .btn.danger { background: #fff; border-color: #e2b4b4; color: #a12020; }
+      .btn.danger:hover { background: #fdf0f0; }
+      .card .btn.big { width: 100%; }
+      .error { color: #a12020; background: #fdf0f0; border: 1px solid #f1c9c9; padding: .6rem .8rem; border-radius: 6px; font-size: .9rem; }
+      .row-btns { display: flex; gap: .5rem; justify-content: flex-end; }
+
+      .toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 40; max-width: min(92vw, 560px); background: var(--ink); color: #fff; padding: .8rem 1.1rem; border-radius: 10px; box-shadow: 0 6px 24px rgb(0 0 0 / .2); font-size: .95rem; }
+      .toast a { color: #fff; text-decoration: underline; font-weight: 700; }
+      .toast.ok { background: #136c3a; }
+      .toast.bad { background: #a12020; }
+
+      .list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+      .tabs { display: flex; gap: .25rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .25rem; }
+      .tab { border: 0; background: none; font: inherit; font-weight: 600; padding: .55rem .9rem; border-radius: 7px; cursor: pointer; color: var(--ink-2); }
+      .tab[aria-selected=true] { background: var(--accent); color: #fff; }
+      .filter { margin: 0 0 1rem !important; }
+      .items { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
+      .item { display: flex; align-items: center; gap: .9rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .6rem; }
+      .item img, .item .noimg { width: 84px; height: 56px; object-fit: cover; border-radius: 6px; background: var(--bg-soft); flex: none; }
+      .item .txt { flex: 1; min-width: 0; }
+      .item .t { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.25; display: block; }
+      .item .m { font-size: .8rem; color: var(--muted); }
+      .item .badge { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .4rem; border-radius: 99px; background: #fff4d6; color: #7a5600; margin-left: .3rem; }
+      .item .badge.blue { background: var(--accent-soft); color: var(--accent); }
+      .item .acts { display: flex; gap: .4rem; flex: none; }
+      @media (max-width: 600px) { .item { flex-wrap: wrap; } .item .acts { width: 100%; } .item .acts .btn { flex: 1; } }
+
+      .edit-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+      .edit-top h1 { margin: 0; }
+      .cols { display: grid; gap: 1.5rem; }
+      @media (min-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr) 320px; } }
+      .main-col, .side-col { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: .25rem; padding: .4rem; border: 1px solid #c9ced6; border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--bg-soft); position: sticky; top: 56px; z-index: 5; }
+      .toolbar button { min-width: 40px; height: 38px; padding: 0 .55rem; border: 1px solid transparent; background: none; border-radius: 5px; font: inherit; font-size: .9rem; cursor: pointer; }
+      .toolbar button:hover { background: #fff; border-color: var(--line); }
+      .body-editor { min-height: 360px; padding: 1rem; border: 1px solid #c9ced6; border-radius: 0 0 6px 6px; background: #fff; font-weight: 400; }
+      .body-editor:empty::before { content: 'Shkruani lajmin këtu…'; color: var(--muted); }
+      .body-editor img { max-width: 100%; }
+      .photo { aspect-ratio: 16 / 9; border: 2px dashed #c9ced6; border-radius: 8px; display: grid; place-items: center; overflow: hidden; margin-bottom: .5rem; background: var(--bg-soft); color: var(--muted); font-weight: 400; }
+      .photo img { width: 100%; height: 100%; object-fit: cover; }
+      .file-btn { width: 100%; }
+      .save-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: .5rem; padding: .8rem 0; margin-top: 1rem; background: var(--bg-soft); border-top: 1px solid var(--line); }
+      .spacer { flex: 1; }
+    </style>
+  </body>
+</html>

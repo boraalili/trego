@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Sample content.** This article was written only to test the site layout. You can delete it from Pages CMS.
+> **Sample content.** This article was written only to test the site layout. You can delete it from the editor.
 
 After three days of negotiations, representatives of more than 40 countries reached a joint agreement on clean energy.
 

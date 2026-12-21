@@ -14,7 +14,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/kerko/'),
+      filter: (page) => !page.includes('/kerko/') && !page.includes('/admin/'),
       i18n: {
         defaultLocale: 'sq',
         locales: { sq: 'sq-AL', mk: 'mk-MK', en: 'en-GB' },

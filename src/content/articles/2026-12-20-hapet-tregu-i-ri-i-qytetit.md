@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga Pages CMS.
+> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga redaksia.
 
 Pas tetë muajsh punimesh, tregu i ri i qytetit hapi sot dyert për qytetarët. Në ceremoninë e hapjes morën pjesë banorë, tregtarë dhe përfaqësues të komunës.
 

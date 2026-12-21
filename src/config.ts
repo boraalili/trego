@@ -3,6 +3,9 @@
 // social links and owner. Colours live in src/styles/global.css.
 // ─────────────────────────────────────────────────────────────
 
+// Where the site's files live on GitHub (used by the /admin editor).
+export const GITHUB = { owner: 'boraalili', repo: 'trego', branch: 'main' };
+
 export const SITE = {
   name: 'treGO',
   owner: 'Bashkim Alili',

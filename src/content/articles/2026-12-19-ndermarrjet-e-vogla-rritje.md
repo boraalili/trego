@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga Pages CMS.
+> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga redaksia.
 
 Një anketë e realizuar me 300 ndërmarrje të vogla dhe të mesme tregon se gati dy të tretat e tyre kanë pasur shitje më të larta se një vit më parë.
 

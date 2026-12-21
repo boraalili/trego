@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga Pages CMS.
+> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga redaksia.
 
 Pas një seance që zgjati mbi gjashtë orë, këshilli komunal miratoi buxhetin për vitin e ardhshëm me shumicë votash.
 

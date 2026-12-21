@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Sample content.** This article was written only to test the site layout. You can delete it from Pages CMS.
+> **Sample content.** This article was written only to test the site layout. You can delete it from the editor.
 
 A survey of 300 small and medium-sized businesses shows that almost two thirds had higher sales than a year earlier.
 

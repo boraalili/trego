@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Sample content.** This article was written only to test the site layout. You can delete it from Pages CMS.
+> **Sample content.** This article was written only to test the site layout. You can delete it from the editor.
 
 After eight months of work, the new city market opened its doors to residents today.
 

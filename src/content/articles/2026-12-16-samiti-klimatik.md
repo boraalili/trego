@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga Pages CMS.
+> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga redaksia.
 
 Pas tri ditë negociatash, përfaqësuesit e mbi 40 vendeve arritën një marrëveshje të përbashkët për energjinë e pastër.
 

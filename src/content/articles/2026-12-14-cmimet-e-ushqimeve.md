@@ -12,7 +12,7 @@ draft: false
 sample: true
 ---
 
-> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga Pages CMS.
+> **Përmbajtje shembull.** Ky artikull është shkruar vetëm për të testuar pamjen e faqes. Mund ta fshini nga redaksia.
 
 Para festave të fundvitit, çmimet e disa produkteve bazë si patatet, qepët dhe mollët kanë rënë në tregjet lokale.
 

@@ -1,84 +1,85 @@
 # Udhëzues për treGO 📰
 
 Ky udhëzues ju tregon si të shkruani dhe publikoni lajme në **treGO**.
-Nuk keni nevojë të dini asgjë për kodin. Gjithçka bëhet në një faqe të thjeshtë si Word.
+Gjithçka bëhet direkt në faqe, në **redaksi**. Lexuesit nuk e shohin redaksinë: ata vetëm lexojnë lajmet.
 
-> 💡 Pasi ruani një lajm, faqja përditësohet vetë pas **2–3 minutash**. Nëse nuk e shihni menjëherë, prisni pak dhe rifreskoni faqen.
+> 💡 Pasi ruani një lajm, faqja përditësohet vetë pas **2–3 minutash**. Redaksia ju tregon kur lajmi ka dalë: **✓ U publikua në faqe**.
 
 ---
 
-## 1. Si të hyni
+## 1. Si të hyni në redaksi
 
-**Herën e parë:**
-1. Do t'ju vijë një email nga **Pages CMS** me ftesë për projektin **trego**.
-2. Hapni emailin dhe shtypni linkun e ftesës.
-3. Hyni me **të njëjtën adresë emaili** ku ju erdhi ftesa. Nëse ju kërkohet një kod, e gjeni në emailin tuaj; kopjojeni dhe shkruajeni.
-4. Shtypni mbi projektin **trego**.
+1. Hapni **https://boraalili.github.io/trego/admin/**
+2. Shkruani **fjalëkalimin** tuaj.
+3. Lëreni të shënuar **"Më mbaj të kyçur në këtë pajisje"** (nëse është kompjuteri ose telefoni juaj).
+4. Shtypni **Hyr**.
 
-**Herët e tjera:**
-1. Hapni **app.pagescms.org**.
-2. Hyni me emailin tuaj (njëlloj si herën e parë).
-3. Shtypni mbi **trego**.
+✅ Tani shihni listën e lajmeve.
 
-✅ Tani jeni brenda dhe në të majtë shihni **Lajmet**.
-
-> 💡 Ruajeni faqen **app.pagescms.org** te "Favorites" (ylli ⭐) në shfletues, që ta gjeni shpejt.
+> 💡 Ruajeni këtë adresë te "Favorites" (ylli ⭐) në shfletues, që ta gjeni shpejt. Në telefon mund ta shtoni edhe në ekranin kryesor.
 
 ---
 
 ## 2. Si të shkruani dhe publikoni një lajm të ri
 
-1. Në të majtë shtypni **Lajmet**.
-2. Shtypni butonin **Shkruaj lajm të ri** (lart djathtas).
-3. Plotësoni fushat:
+1. Shtypni butonin blu **+ Shkruaj lajm të ri**.
+2. Plotësoni:
    - **Titulli** – titulli i lajmit.
-   - **Përmbledhja** – 1 ose 2 fjali të shkurtra për lajmin. Këto shfaqen kur dikush e shpërndan lajmin në Facebook ose WhatsApp.
-   - **Kategoria** – zgjidhni: Lokale, Politikë, Ekonomi, Sport, Kulturë ose Botë.
-   - **Gjuha e lajmit** – zakonisht **Shqip**. Zgjidhni Maqedonisht ose Anglisht vetëm nëse e keni shkruar lajmin në atë gjuhë.
-   - **Fotoja kryesore** – shihni pjesën 3 më poshtë.
+   - **Përmbledhja** – 1 ose 2 fjali të shkurtra. Shfaqen nën titull dhe kur lajmi shpërndahet në Facebook ose WhatsApp.
+   - **Teksti** – shkruani lajmin.
+3. Në anën tjetër (në telefon: më poshtë) plotësoni:
+   - **Fotoja kryesore** – shihni pjesën 3.
    - **Përshkrimi i fotos** – p.sh. *"Qendra e qytetit. Foto: Bashkim Alili"*.
-   - **Autori** – është plotësuar vetë me emrin tuaj.
-   - **Data dhe ora** – plotësohet vetë me kohën e tanishme.
-4. Te **Teksti i lajmit** shkruani lajmin. Mund të përdorni butonat lart për **të trasha**, *të pjerrëta*, nëntituj dhe lista.
-5. Shtypni **Save** (Ruaj) lart djathtas.
+   - **Kategoria** – Lokale, Politikë, Ekonomi, Sport, Kulturë ose Botë.
+   - **Gjuha e lajmit** – zakonisht **Shqip**.
+   - **Autori** dhe **Data dhe ora** plotësohen vetë.
+4. Shtypni **Publiko** (poshtë djathtas).
 
-✅ Gati! Pas 2–3 minutash lajmi del në faqe.
+✅ Gati! Pas 2–3 minutash del mesazhi i gjelbër **✓ U publikua në faqe**.
+
+### Butonat mbi tekst
+| Butoni | Çfarë bën |
+| --- | --- |
+| **B** | tekst i trashë |
+| *I* | tekst i pjerrët |
+| **H2 / H3** | nëntitull |
+| **¶** | kthen në tekst të zakonshëm |
+| **❝** | citim |
+| **• Listë / 1. Listë** | listë |
+| **🔗 Link** | shënoni fjalët, shtypni Link, shkruani adresën |
+| **🖼 Foto** | shton një foto brenda tekstit |
+| **↶ / ↷** | zhbëj / ribëj |
 
 ### Lajm kryesor
-Nëse doni që lajmi të dalë **i madh në krye të ballinës**, aktivizoni **Lajm kryesor**.
-Lajmi kryesor më i ri shfaqet gjithmonë i pari.
+Shënoni **Lajm kryesor** që lajmi të dalë **i madh në krye të ballinës**.
 
 ### Draft (ende jo gati)
-Nëse doni ta ruani lajmin pa e publikuar, aktivizoni **Draft (mos e publiko ende)** dhe shtypni **Save**.
-Kur të jeni gati, çaktivizojeni dhe shtypni përsëri **Save**.
+Shënoni **Draft (mos e publiko ende)** dhe shtypni **Publiko**. Lajmi ruhet, por nuk del në faqe.
+Kur të jeni gati, hapeni lajmin, hiqni shenjën nga **Draft** dhe shtypni **Ruaj ndryshimet**.
 
 ---
 
 ## 3. Si të shtoni një foto
 
 **Foto kryesore:**
-1. Te fusha **Fotoja kryesore** shtypni mbi kutinë e fotos.
-2. Shtypni **Upload** (Ngarko) dhe zgjidhni foton nga kompjuteri ose telefoni.
-3. Nëse foto është ngarkuar më parë, shtypni **Select** (Zgjidh) dhe zgjidheni nga lista.
+1. Shtypni **Zgjidh foton**.
+2. Zgjidhni foton nga kompjuteri ose telefoni (në telefon mund të bëni edhe foto të re).
+3. Fotoja shfaqet në kuti. Kaq!
 
-> 💡 Fotot **horizontale** (më të gjera se të larta) duken më mirë. Mos u shqetësoni për madhësinë: faqja i zvogëlon vetë.
+> 💡 Fotot **horizontale** (më të gjera se të larta) duken më mirë. Madhësia nuk ka rëndësi: faqja e zvogëlon vetë.
 
 **Foto brenda tekstit:**
 1. Klikoni në tekst aty ku doni foton.
-2. Shkruani **/** dhe zgjidhni **Image** (Foto).
-3. Ngarkoni ose zgjidhni foton si më lart.
-
-> 💡 Mund edhe ta tërhiqni foton direkt në tekst me mi.
+2. Shtypni **🖼 Foto** dhe zgjidhni foton.
 
 ---
 
 ## 4. Si të ndryshoni një lajm
 
-1. Shtypni **Lajmet** në të majtë.
-2. Gjeni lajmin në listë (mund të përdorni kutinë e kërkimit lart).
-3. Shtypni mbi titullin e lajmit.
-4. Bëni ndryshimet.
-5. Shtypni **Save**.
+1. Në listë, gjeni lajmin (mund të shkruani në kutinë **Kërko sipas titullit…**).
+2. Shtypni **Ndrysho**.
+3. Bëni ndryshimet.
+4. Shtypni **Ruaj ndryshimet**.
 
 ✅ Ndryshimi del në faqe pas 2–3 minutash.
 
@@ -86,28 +87,35 @@ Kur të jeni gati, çaktivizojeni dhe shtypni përsëri **Save**.
 
 ## 5. Si të fshini një lajm
 
-1. Shtypni **Lajmet** në të majtë.
-2. Gjeni lajmin në listë.
-3. Shtypni menynë **⋯** (tri pika) në rreshtin e lajmit.
-4. Shtypni **Delete** (Fshi).
-5. Konfirmoni duke shtypur **Delete** përsëri.
+1. Në listë, gjeni lajmin.
+2. Shtypni **Fshi** (butoni i kuq).
+3. Shtypni **OK** për ta konfirmuar.
 
-⚠️ Lajmi zhduket nga faqja pas 2–3 minutash. (Nëse e fshini gabimisht, lajmi mund të rikthehet: kërkoni ndihmë.)
+⚠️ Lajmi zhduket nga faqja pas 2–3 minutash.
 
-> 💡 Në fillim faqja ka disa **lajme shembull** me shenjën "Përmbajtje shembull". Fshijini kur të keni shkruar lajmet tuaja të para.
+> 💡 Në fillim faqja ka disa **lajme shembull** (me shenjën "Shembull"). Fshijini kur të keni shkruar lajmet tuaja të para.
 
 ---
 
-## 6. Si të ndryshoni faqet "Rreth nesh" dhe "Kontakt"
+## 6. Faqet "Rreth nesh" dhe "Kontakt"
 
-1. Në të majtë shtypni **Faqet (Rreth nesh, Kontakt)**.
-2. Zgjidhni faqen që doni (secila faqe ka një version shqip, maqedonisht dhe anglisht).
-3. Ndryshoni tekstin dhe shtypni **Save**.
+1. Lart, shtypni **Rreth nesh / Kontakt**.
+2. Shtypni **Ndrysho** te faqja që doni (secila ka version shqip, maqedonisht dhe anglisht).
+3. Ndryshoni tekstin dhe shtypni **Ruaj ndryshimet**.
+
+---
+
+## 7. Fjalëkalimi dhe dalja
+
+- **Ndrysho fjalëkalimin** (lart djathtas): shkruani fjalëkalimin e ri dy herë dhe shtypni **Ruaj**.
+- **Dil** (lart djathtas): ju nxjerr nga redaksia në këtë pajisje. Përdoreni nëse jeni në kompjuter të huaj.
 
 ---
 
 ## Nëse diçka nuk shkon
 
-- **Lajmi nuk duket në faqe?** Prisni 3 minuta dhe rifreskoni faqen (tërhiqni poshtë në telefon).
-- **Del një gabim i kuq kur ruani?** Kontrolloni që keni plotësuar *Titullin*, *Përmbledhjen*, *Kategorinë* dhe *Foton*.
-- **Akoma nuk punon?** Kërkoni ndihmë nga personi që e ndërtoi faqen 🙂
+- **"Fjalëkalimi është i gabuar"** – kontrolloni shkronjat e mëdha/të vogla dhe provoni përsëri.
+- **Del një mesazh i kuq kur ruani** – lexoni mesazhin: zakonisht mungon *Titulli*, *Përmbledhja* ose *Fotoja kryesore*.
+- **"Nuk ka lidhje me internetin"** – kontrolloni internetin dhe shtypni përsëri.
+- **"Çelësi i GitHub-it nuk vlen më"** – kjo ndodh rreth një herë në vit. Kërkoni ndihmë nga personi që e ndërtoi faqen.
+- **Akoma nuk punon?** Kërkoni ndihmë 🙂
