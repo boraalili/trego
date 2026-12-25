@@ -14,4 +14,6 @@ Nesër në Pallatin e Kulturës në Kërçovë me fillim në ora 18:00 Shoqata V
 
 Mirënjohje do të ndahet për të arriturat në art, kulturë, sport, mjekësi, letërsi, shkencë, muzikë dhe fusha të tjera.
 
-Në këtë event pritet të jenë të pranishëm figura eminente nga Kërçova nga jeta publike dhe politike si dhe me artistë të shquar të cilët do ta begatojnë këtë event.
+Në këtë event pritet të jenë të pranishëm figura eminente nga Kërçova nga jeta publike dhe politike si dhe me artistë të shquar të cilët do ta begatojnë këtë event. 
+
+Por yjet e natës do të jenë më të bukurat Bora dhe Alba.
