@@ -20,6 +20,7 @@
     "turndown": "^7.2.5"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@types/js-yaml": "^4.0.9",
     "@types/turndown": "^5.0.6",
     "pagefind": "^1.6.0"

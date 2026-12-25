@@ -20,6 +20,10 @@ const articles = defineCollection({
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       sample: z.boolean().default(false),
+      // Set on automatic translations (see scripts/translate.mjs)
+      translationOf: z.string().optional(),
+      translatedFrom: z.enum(['sq', 'mk', 'en']).optional(),
+      sourceHash: z.string().optional(),
     }),
 });
 

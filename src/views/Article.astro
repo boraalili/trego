@@ -4,8 +4,8 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import ShareButtons from '../components/ShareButtons.astro';
-import { getArticles, slugOf, type Article } from '../lib/articles';
-import { t, url, catLabel, formatDate, type Lang } from '../lib/i18n';
+import { getArticles, getVersions, slugOf, type Article } from '../lib/articles';
+import { t, url, catLabel, formatDate, FROM_LANG, LANGS, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang; article: Article }
 const { lang, article } = Astro.props;
@@ -20,6 +20,14 @@ const related = [...sameCat, ...all.filter((a) => a.data.category !== data.categ
 // 1200×630 share image for Facebook / WhatsApp
 const og = await getImage({ src: data.image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
 const pageUrl = new URL(url(lang, `lajm/${slugOf(article)}`), Astro.site).href;
+
+// Other language versions (original + automatic translations) for the language switch.
+const versions = await getVersions(article);
+const alternates = Object.fromEntries(
+  LANGS.filter((l) => versions[l]).map((l) => [l, url(l, `lajm/${slugOf(versions[l]!)}`)]),
+);
+const from = data.translatedFrom;
+const original = from ? versions[from] : undefined;
 ---
 <Base
   lang={lang}
@@ -29,6 +37,7 @@ const pageUrl = new URL(url(lang, `lajm/${slugOf(article)}`), Astro.site).href;
   ogType="article"
   published={data.date}
   activeCat={data.category}
+  alternates={alternates}
 >
   <article class="article">
     <header class="wrap head" data-pagefind-body>
@@ -36,6 +45,12 @@ const pageUrl = new URL(url(lang, `lajm/${slugOf(article)}`), Astro.site).href;
       {data.sample && <span class="sample-badge">{t(lang, 'sample')}</span>}
       <h1 data-pagefind-meta="title">{data.title}</h1>
       <p class="standfirst">{data.summary}</p>
+      {from && (
+        <p class="auto-note" data-pagefind-ignore>
+          {t(lang, 'autoTranslated').replace('{from}', FROM_LANG[lang][from])}
+          {original && <> <a href={url(from, `lajm/${slugOf(original)}`)} hreflang={from}>{t(lang, 'readOriginal')} →</a></>}
+        </p>
+      )}
       <div class="byline">
         <p class="meta">
           <span class="author">{t(lang, 'by')} <strong>{data.author}</strong></span>
@@ -78,6 +93,8 @@ const pageUrl = new URL(url(lang, `lajm/${slugOf(article)}`), Astro.site).href;
     border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .75rem 0; margin-bottom: 1.5rem; }
   .byline .meta { margin: 0; font-size: .9rem; }
   .author strong { color: var(--ink); }
+  .auto-note { font-size: .88rem; color: var(--ink-2); background: var(--accent-soft); border-radius: var(--radius); padding: .55rem .8rem; }
+  .auto-note a { color: var(--accent); font-weight: 600; text-decoration: underline; }
 
   .figure { max-width: calc(960px + 2 * var(--gutter)); margin: 0 auto 2rem; }
   .figure :global(img) { width: 100%; border-radius: var(--radius); aspect-ratio: 16 / 9; object-fit: cover; }

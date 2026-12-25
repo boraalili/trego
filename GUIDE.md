@@ -31,11 +31,13 @@ Gjithçka bëhet direkt në faqe, në **redaksi**. Lexuesit nuk e shohin redaksi
    - **Fotoja kryesore** – shihni pjesën 3.
    - **Përshkrimi i fotos** – p.sh. *"Qendra e qytetit. Foto: Bashkim Alili"*.
    - **Kategoria** – Lokale, Politikë, Ekonomi, Sport, Kulturë ose Botë.
-   - **Gjuha e lajmit** – zakonisht **Shqip**.
+   - **Gjuha e lajmit** – zakonisht **Shqip** (përkthimet bëhen vetë).
    - **Autori** dhe **Data dhe ora** plotësohen vetë.
 4. Shtypni **Publiko** (poshtë djathtas).
 
 ✅ Gati! Pas 2–3 minutash del mesazhi i gjelbër **✓ U publikua në faqe**.
+
+🌍 **Përkthimi bëhet vetë.** Lajmin e shkruani vetëm një herë, në shqip. Faqja e përkthen automatikisht në **maqedonisht** dhe **anglisht**. Përkthimet dalin në faqe bashkë me lajmin. Nëse e ndryshoni lajmin, edhe përkthimet përditësohen vetë.
 
 ### Butonat mbi tekst
 | Butoni | Çfarë bën |

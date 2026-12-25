@@ -17,11 +17,25 @@ const CYR: Record<string, string> = {
 
 /** Clean, Latin-only web address for an article, based on its file name. */
 export function slugOf(a: Article) {
-  return a.id
+  return slugFromId(a.id);
+}
+
+/** Translations live in _auto/<lang>/ but share the original's address (under /mk/ or /en/). */
+export function slugFromId(id: string) {
+  return id
+    .replace(/^_auto\/[a-z]{2}\//, '')
     .toLowerCase()
     .replace(/[\u0400-\u04ff]/g, (ch) => CYR[ch] ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+/** The original article and all its translations, keyed by language. */
+export async function getVersions(a: Article) {
+  const root = (x: Article) => slugFromId(x.data.translationOf ?? x.id);
+  const mine = root(a);
+  const all = await getCollection('articles', (x) => !x.data.draft && root(x) === mine);
+  return Object.fromEntries(all.map((x) => [x.data.lang, x])) as Partial<Record<Lang, Article>>;
 }

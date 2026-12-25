@@ -33,6 +33,8 @@ const ui = {
     sample: 'Përmbajtje shembull',
     language: 'Gjuha',
     notFound: 'Faqja nuk u gjet',
+    autoTranslated: 'Ky lajm është përkthyer automatikisht nga {from}.',
+    readOriginal: 'Lexo origjinalin',
     backHome: 'Kthehu në ballinë',
   },
   mk: {
@@ -60,6 +62,8 @@ const ui = {
     sample: 'Пример содржина',
     language: 'Јазик',
     notFound: 'Страницата не е пронајдена',
+    autoTranslated: 'Оваа вест е автоматски преведена од {from}.',
+    readOriginal: 'Прочитај го оригиналот',
     backHome: 'Назад на почетна',
   },
   en: {
@@ -87,9 +91,18 @@ const ui = {
     sample: 'Sample content',
     language: 'Language',
     notFound: 'Page not found',
+    autoTranslated: 'This article was translated automatically from {from}.',
+    readOriginal: 'Read the original',
     backHome: 'Back to the homepage',
   },
 } as const;
+
+/** Language names as written inside each language ("from Albanian" etc.). */
+export const FROM_LANG: Record<Lang, Record<Lang, string>> = {
+  sq: { sq: 'shqipja', mk: 'maqedonishtja', en: 'anglishtja' },
+  mk: { sq: 'албански', mk: 'македонски', en: 'англиски' },
+  en: { sq: 'Albanian', mk: 'Macedonian', en: 'English' },
+};
 
 export type UIKey = keyof (typeof ui)['sq'];
 export const t = (lang: Lang, key: UIKey) => ui[lang][key];

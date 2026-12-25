@@ -4,6 +4,7 @@ A fast, simple news portal for **Bashkim Alili**, built with [Astro](https://ast
 
 - **Languages:** Albanian (default, at `/`), Macedonian (`/mk/`), English (`/en/`). The whole interface is translated. Each article is written in one language and appears in that language's edition.
 - **Sections:** Lokale, Politikë, Ekonomi, Sport, Kulturë, Botë.
+- **Automatic translations:** every article is translated into the other two languages by Claude when the site builds (needs an Anthropic API key, see 1.6). Translated pages say so and link to the original.
 - **Search:** [Pagefind](https://pagefind.app), runs in the browser, no server.
 - **SEO:** meta tags, Open Graph/Twitter images (1200×630, generated from each article's photo), `sitemap-index.xml`, RSS per language (`/rss.xml`, `/mk/rss.xml`, `/en/rss.xml`).
 - **Speed:** plain HTML + CSS, ~3 KB of JS, responsive WebP images. Lighthouse: 100 / 100 / 100 / 100 on mobile.
@@ -58,6 +59,16 @@ The editor saves articles straight into this repository through the GitHub API. 
 ### 1.5 Remove the sample articles
 The 14 sample articles are marked "Shembull" in the editor and with a yellow "Përmbajtje shembull" badge on the site (`sample: true`). Delete them in the editor once real articles exist. Keep at least one article per language so no edition is empty.
 
+### 1.6 Automatic translations (Anthropic API key)
+When your dad publishes in Albanian, the build also creates Macedonian and English versions (and the other way round for articles written in MK or EN). Translations are saved in `src/content/articles/_auto/<lang>/` and only redone when the article's text changes. Sample articles are skipped. Model: `claude-opus-5-6` (Anthropic requires 30-day data retention for it, which is the default for normal accounts).
+
+1. Create an account at https://platform.claude.com, add a payment method and a few dollars of credit under **Billing**. A typical article costs roughly $0.05–0.15 for both translations.
+2. Under **API keys**, create a key named `treGO translations` and copy it.
+3. In GitHub: **trego → Settings → Secrets and variables → Actions → New repository secret**. Name: `ANTHROPIC_API_KEY`, value: the key. Save.
+4. Open **Actions → Deploy to GitHub Pages → Run workflow** once to translate the articles that already exist.
+
+Without the secret the site works exactly as before, just without translations. To set a monthly spending cap, use **Limits** in the Claude Console. To use a cheaper model, change `MODEL` in `scripts/translate.mjs` (e.g. `claude-haiku-5-5`).
+
 ---
 
 ## 2. How publishing works
@@ -65,7 +76,8 @@ The 14 sample articles are marked "Shembull" in the editor and with a yellow "P�
 ```
 Bashkim clicks Publiko in /admin/
         → the editor commits the article (and photos) to main in one commit
-        → GitHub Actions builds the site (≈1–2 min)
+        → GitHub Actions translates it into the other two languages (if the key is set)
+        → GitHub Actions builds the site (≈2–4 min)
         → GitHub Pages serves the new version
 ```
 Nothing else runs: no server, no database, no monthly cost.
@@ -128,7 +140,9 @@ src/config.ts              site name, owner, socials, categories
 src/content/articles/      articles (Markdown, one file each)
 src/content/pages/         About & Contact in 3 languages
 src/assets/images/         uploaded photos (optimised at build)
-src/lib/                   translations, helpers
+src/lib/                   UI translations, helpers
+scripts/translate.mjs      automatic article translations (Claude)
+src/content/articles/_auto/  generated translations (don't edit by hand)
 src/components/, views/, layouts/, pages/   the templates
 src/styles/global.css      colours, fonts, base styles
 ```
